@@ -39,7 +39,7 @@ jobs:
           python-version: '3.12'
       - name: Install NOAA wgrib2 processor
         shell: bash -el {0}
-        run: conda install --yes --quiet wgrib2
+        run: conda install --yes --quiet "wgrib2=3.8.0=h021f410_7" "jasper=4.2.9=hd038ad9_2"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
