@@ -3,6 +3,10 @@ on:
   push:
     branches: [main]
     paths: ['scripts/volume_regional.py', '.github/workflows/regional-motion.yml']
+  workflow_run:
+    workflows: ['Update HRRR cloud timeline']
+    branches: [main]
+    types: [completed]
   workflow_dispatch:
   schedule:
     - cron: '42 * * * *'
@@ -13,6 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -26,5 +31,3 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PUBLISH: 'yes'
         run: python scripts/volume_regional.py
-
-
