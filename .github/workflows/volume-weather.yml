@@ -1,0 +1,28 @@
+name: Publish global cloud layers and wind
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/volume_*.py', '.github/workflows/volume-weather.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '42 4,10,16,22 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: volume-weather
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --only-binary=:all: requests numpy rasterio==1.4.4 opencv-python-headless
+      - name: Build matched model pairs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH: 'yes'
+        run: python scripts/volume_publish.py
